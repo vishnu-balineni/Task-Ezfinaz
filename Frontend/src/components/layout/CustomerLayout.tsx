@@ -1,0 +1,174 @@
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+
+import {
+    LayoutDashboard,
+    User,
+    FileText,
+    LifeBuoy,
+    LogOut,
+    Target,
+    ShieldCheck,
+    PlusCircle,
+    History,
+    Menu,
+    X
+} from 'lucide-react';
+import './CustomerLayout.css';
+
+const CustomerLayout = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    // Auto-close sidebar on mobile when navigating pages
+    useEffect(() => {
+        setIsSidebarOpen(false);
+    }, [location.pathname]);
+
+    // Dynamic Application State
+    const storedUser = JSON.parse(localStorage.getItem('user') || '{"fullName": "Guest User", "isKycVerified": false}');
+    const userFullName = storedUser.fullName || "Guest User";
+
+    const getInitials = (name: string) => {
+        const parts = name.split(' ');
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return name.slice(0, 2).toUpperCase();
+    };
+
+    const handleLogout = () => {
+        navigate('/');
+    };
+
+    return (
+        <div className="customer-layout">
+
+            {/* Mobile Sidebar Overlay */}
+            {isSidebarOpen && (
+                <div
+                    className="sidebar-overlay"
+                    onClick={() => setIsSidebarOpen(false)}
+                ></div>
+            )}
+
+            {/* Sidebar Navigation */}
+            <aside className={`sidebar ${isSidebarOpen ? 'sidebar-open' : ''}`}>
+                <div className="sidebar-top">
+                    <div className="sidebar-brand">
+                        <div className="sidebar-logo">
+                            <Target size={28} />
+                        </div>
+                        <span className="sidebar-brand-name">EZFINANZ</span>
+                        <button
+                            className="mobile-close-btn"
+                            onClick={() => setIsSidebarOpen(false)}
+                        >
+                            <X size={24} />
+                        </button>
+                    </div>
+
+                    <div className="sidebar-nav-group">
+                        <div className="nav-label">My Space</div>
+
+                        <NavLink
+                            to="/dashboard"
+                            end
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <LayoutDashboard size={18} />
+                            Dashboard
+                        </NavLink>
+
+                        <NavLink
+                            to="/dashboard/apply"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <PlusCircle size={18} />
+                            Apply for Loan
+                        </NavLink>
+
+                        <NavLink
+                            to="/dashboard/verify"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <ShieldCheck size={18} />
+                            {storedUser.isKycVerified ? "Verification Status" : "Get Verified"}
+                        </NavLink>
+
+                        <NavLink
+                            to="/dashboard/documents"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <FileText size={18} />
+                            Documents
+                        </NavLink>
+
+                        <NavLink
+                            to="/dashboard/history"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <History size={18} />
+                            Loan History
+                        </NavLink>
+
+                        <NavLink
+                            to="/dashboard/support"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <LifeBuoy size={18} />
+                            Support
+                        </NavLink>
+                    </div>
+
+                    <div className="sidebar-nav-group">
+                        <div className="nav-label">Settings</div>
+                        <NavLink
+                            to="/dashboard/profile"
+                            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                        >
+                            <User size={18} />
+                            My Profile
+                        </NavLink>
+                    </div>
+                </div>
+
+                <div className="sidebar-footer">
+                    <div className="sidebar-user-info">
+                        <div className="user-avatar-small">
+                            {getInitials(userFullName)}
+                        </div>
+                        <div className="user-details-small">
+                            <span className="user-name-small">{userFullName}</span>
+                            <span className="user-role-small" style={{ color: storedUser.isKycVerified ? '#10b981' : '#f59e0b' }}>
+                                {storedUser.isKycVerified ? 'Verified Borrower' : 'Unverified Identity'}
+                            </span>
+                        </div>
+                    </div>
+                    <button onClick={handleLogout} className="logout-icon-btn" title="Log out">
+                        <LogOut size={20} />
+                    </button>
+                </div>
+            </aside>
+
+            {/* Main Content Area Wrapper */}
+            <div className="layout-content">
+                {/* Mobile Header */}
+                <div className="mobile-header">
+                    <button
+                        className="mobile-menu-btn"
+                        onClick={() => setIsSidebarOpen(true)}
+                    >
+                        <Menu size={24} />
+                    </button>
+                    <div className="mobile-header-brand">EZFINANZ</div>
+                </div>
+
+                <main className="page-container">
+                    <Outlet />
+                </main>
+            </div>
+        </div>
+    );
+};
+
+export default CustomerLayout;
